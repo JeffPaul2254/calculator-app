@@ -1,17 +1,79 @@
 
 const display = document.getElementById("display");
+const operators = "+-*/";
+let lastInputIsOp = false;
 
 function appendToDisplay(input) {
+
+    if(display.value === "error") {
+        display.value = "";
+    }
+
+    const lastChar = display.value.slice(-1);
+
+    if (operators.includes(input)) {
+        if (display.value === "" || lastInputIsOp) {
+            return;
+        }
+        lastInputIsOp = true;
+        display.value += input;
+        return;
+    }
+     if (input === ".") {
+        const parts = display.value.split(/[+\-*/]/);
+        const currentNumber = parts[parts.length - 1];
+
+        if (currentNumber.includes(".")) {
+            return;
+        }
+    }
+
+    lastInputIsOp = false;
     display.value += input;
 }
 
 function calculate() {
-    try {
-        display.value = eval(display.value);
+    if (display.value === "" || lastInputIsOp) return;
+
+    let numbers = display.value.split(/[+\-*/]/);
+    let operatorsUsed = display.value.match(/[+\-*/]/g);
+
+    numbers = numbers.map(Number);
+
+    if (!operatorsUsed) {
+        display.value = numbers[0];
+        return;
     }
-    catch(error) {
-        display.value = "error";
+
+    let result = numbers[0];
+
+    for (let i = 0; i < operatorsUsed.length; i++) {
+
+        let nextNumber = numbers[i + 1];
+        let operator = operatorsUsed[i];
+
+        switch (operator) {
+            case "+":
+                result = result + nextNumber;
+                break;
+            case "-":
+                result = result - nextNumber;
+                break;
+            case "*":
+                result = result * nextNumber;
+                break;
+            case "/":
+                if (nextNumber === 0) {
+                    display.value = "error";
+                    return;
+                }
+                result = result / nextNumber;
+                break;
+        }
     }
+
+    display.value = result;
+    lastInputIsOp = false;
 }
 
 function clearDisplay() {
